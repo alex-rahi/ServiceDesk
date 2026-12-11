@@ -1,0 +1,17 @@
+variable "name" { type = string }
+variable "vpc_cidr" { type = string }
+variable "public_subnet_cidr" { type = string }
+variable "private_subnet_cidr" { type = string }
+variable "availability_zone" { type = string }
+variable "enable_nat_gateway" { type = bool }
+variable "enable_ssm_endpoints" { type = bool }
+variable "admin_cidr" { type = string }
+variable "enable_rdp" { type = bool }
+variable "enable_https_ingress" { type = bool }
+variable "allow_sql_from_vpc" { type = bool }
+variable "key_name" { type = string }
+variable "instance_type" { type = string }
+variable "root_volume_gb" { type = number }
+variable "enable_public_ip" { type = bool }
+variable "budget_usd" { type = number }
+variable "budget_notification_email" { type = string }

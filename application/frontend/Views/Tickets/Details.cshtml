@@ -1,0 +1,123 @@
+@model TicketDetailsViewModel
+@{
+    var ticket = Model.Ticket;
+    ViewData["Title"] = ticket.Number;
+    var canManage = User.IsInRole("Agent") || User.IsInRole("Administrator");
+    var agents = Model.Agents.Where(user => user.IsActive && user.Role is "Agent" or "Administrator").ToList();
+}
+<article class="card ticket-head">
+    <div>
+        <p class="eyebrow">@ticket.Category · opened @Formatting.When(ticket.CreatedAtUtc)</p>
+        <h2>@ticket.Title</h2>
+        <p class="meta">Requester @ticket.Requester · Assignee @(ticket.Assignee ?? "Unassigned") · Due @Formatting.When(ticket.DueAtUtc)</p>
+    </div>
+    <div class="badge-row">
+        <span class="badge @ticket.Priority.ToLowerInvariant()">@ticket.Priority</span>
+        <span class="badge status">@Formatting.Status(ticket.Status)</span>
+        @if (ticket.IsOverdue)
+        {
+            <span class="badge overdue">Overdue</span>
+        }
+    </div>
+</article>
+<div class="split">
+    <section class="card">
+        <h2>Request</h2>
+        <p class="prose">@ticket.Description</p>
+        @if (canManage)
+        {
+            <form asp-action="Assign" method="post" class="inline-form">
+                <input type="hidden" name="id" value="@ticket.Id" />
+                <label>
+                    Assign to
+                    <select name="assigneeId">
+                        <option value="">Choose an agent</option>
+                        @foreach (var agent in agents)
+                        {
+                            <option value="@agent.Id" selected="@(ticket.AssigneeId == agent.Id ? "selected" : null)">@agent.DisplayName (@agent.Role)</option>
+                        }
+                    </select>
+                </label>
+                <button type="submit" class="button secondary">Save assignment</button>
+            </form>
+            <form asp-action="Status" method="post" class="inline-form">
+                <input type="hidden" name="id" value="@ticket.Id" />
+                <label>
+                    Status
+                    <select name="status">
+                        @foreach (var status in new[] { "Open", "InProgress", "Pending", "Resolved", "Closed" })
+                        {
+                            <option value="@status" selected="@(ticket.Status == status ? "selected" : null)">@Formatting.Status(status)</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    Note
+                    <input name="note" maxlength="256" placeholder="Optional note for the history" />
+                </label>
+                <button type="submit" class="button">Update status</button>
+            </form>
+        }
+        else if (ticket.Status == "Resolved")
+        {
+            <form asp-action="Status" method="post" data-confirm="Close this ticket?">
+                <input type="hidden" name="id" value="@ticket.Id" />
+                <input type="hidden" name="status" value="Closed" />
+                <button type="submit" class="button">Confirm and close</button>
+            </form>
+        }
+    </section>
+    <section class="card">
+        <h2>Comments</h2>
+        @if (ticket.Comments.Count == 0)
+        {
+            <p class="empty">No comments yet.</p>
+        }
+        else
+        {
+            <ol class="timeline">
+                @foreach (var comment in ticket.Comments)
+                {
+                    <li>
+                        <header>
+                            <strong>@comment.Author</strong>
+                            <time datetime="@UtcStamp.Normalize(comment.CreatedAtUtc).ToString("o")">@Formatting.When(comment.CreatedAtUtc)</time>
+                            @if (comment.IsInternal)
+                            {
+                                <span class="badge pending">Internal</span>
+                            }
+                        </header>
+                        <p>@comment.Body</p>
+                    </li>
+                }
+            </ol>
+        }
+        <form asp-action="Comment" method="post" class="stack">
+            <input type="hidden" name="id" value="@ticket.Id" />
+            <label>
+                Add a comment
+                <textarea name="body" rows="4" maxlength="2000" required></textarea>
+            </label>
+            @if (canManage)
+            {
+                <label class="check"><input type="checkbox" name="isInternal" value="true" /> Internal note, hidden from the requester</label>
+            }
+            <button type="submit" class="button secondary">Add comment</button>
+        </form>
+    </section>
+</div>
+<section class="card">
+    <h2>History</h2>
+    <ol class="timeline compact">
+        @foreach (var item in ticket.History)
+        {
+            <li>
+                <header>
+                    <strong>@item.Action</strong>
+                    <time datetime="@UtcStamp.Normalize(item.CreatedAtUtc).ToString("o")">@Formatting.When(item.CreatedAtUtc)</time>
+                </header>
+                <p>@(item.Actor ?? "Ticket processor")@if (!string.IsNullOrWhiteSpace(item.OldValue) || !string.IsNullOrWhiteSpace(item.NewValue)) { <text> · @item.OldValue → @item.NewValue</text> }</p>
+            </li>
+        }
+    </ol>
+</section>

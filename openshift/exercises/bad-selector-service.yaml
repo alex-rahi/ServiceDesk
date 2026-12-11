@@ -1,0 +1,12 @@
+# Lab only. The selector matches no pods, so the service has no endpoints.
+apiVersion: v1
+kind: Service
+metadata:
+  name: servicedesk-api-exercise
+spec:
+  selector:
+    app: servicedesk-api-missing
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

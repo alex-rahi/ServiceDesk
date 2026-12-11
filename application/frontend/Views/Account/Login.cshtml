@@ -1,0 +1,40 @@
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Sign in";
+}
+<section class="auth-card">
+    <div class="brand auth-brand">
+        <span class="brand-mark" aria-hidden="true">SD</span>
+        <div>
+            <strong>ServiceDesk</strong>
+            <small>Helios Industrial</small>
+        </div>
+    </div>
+    <h1>Sign in</h1>
+    <p class="lede">Open, assign, and resolve IT requests for Helios Industrial.</p>
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <div class="banner error" role="alert">@Model.Error</div>
+    }
+    <form asp-action="Login" method="post" class="stack">
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <label>
+            Username
+            <input name="username" value="@Model.Username" autocomplete="username" required />
+        </label>
+        <label>
+            Password
+            <input name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="button">Sign in</button>
+    </form>
+    @if (Model.ShowHints)
+    {
+        <div class="hint">
+            <p><strong>Local demonstration accounts</strong></p>
+            <p>jordan.lee and casey.nguyen are employees. sam.patel and avery.cole are agents. riley.morgan is an administrator. The shared local password is <code>ServiceDesk!Demo1</code>.</p>
+            <p>These accounts exist only when the API is running with demo seed enabled. Replace them before any shared environment.</p>
+        </div>
+    }
+</section>

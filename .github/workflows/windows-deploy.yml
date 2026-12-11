@@ -1,0 +1,26 @@
+name: Windows deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: OpenShift route or private API base URL
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, windows, servicedesk]
+    environment: windows
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the portal
+        shell: pwsh
+        run: |
+          pwsh -File .\powershell\deployment\Publish-ServiceDeskWeb.ps1 -RepoRoot "${{ github.workspace }}" -ApiBaseUrl "${{ inputs.api_base_url }}"
+      - name: Verify the portal
+        shell: pwsh
+        run: pwsh -File .\powershell\troubleshooting\Get-ServiceDeskHealth.ps1

@@ -1,0 +1,46 @@
+# Lab only. Do not use this as the application deployment.
+# The readiness probe calls a path the API does not serve, so the pod stays unready.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: servicedesk-api-exercise
+  labels:
+    app: servicedesk-api-exercise
+    servicedesk.example/exercise: bad-probe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: servicedesk-api-exercise
+  template:
+    metadata:
+      labels:
+        app: servicedesk-api-exercise
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: servicedesk-api:local
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health/missing
+              port: http
+            periodSeconds: 5
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

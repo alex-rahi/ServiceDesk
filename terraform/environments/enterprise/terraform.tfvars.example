@@ -1,0 +1,20 @@
+# Enterprise reference. This does not create an OpenShift cluster.
+# NAT gateways and SSM interface endpoints are off because each one is billed hourly.
+# Read docs/cost-management.md before changing enable_paid_resources.
+
+enable_paid_resources      = false
+cost_approval              = ""
+aws_region                 = "us-east-1"
+availability_zone          = "us-east-1a"
+key_name                   = ""
+admin_cidr                 = ""
+enable_public_ip           = false
+enable_rdp                 = false
+enable_https_ingress       = false
+enable_nat_gateway         = false
+enable_ssm_endpoints       = false
+allow_sql_from_vpc         = true
+instance_type              = "t3.large"
+root_volume_gb             = 80
+budget_usd                 = 200
+budget_notification_email  = ""

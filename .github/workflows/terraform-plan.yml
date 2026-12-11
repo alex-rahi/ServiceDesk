@@ -1,0 +1,39 @@
+name: Terraform plan
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which configuration to plan
+        required: true
+        type: choice
+        options:
+          - lab
+          - enterprise
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.8
+      - name: Plan
+        working-directory: terraform/environments/${{ inputs.environment }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: us-east-1
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -detailed-exitcode -out=tfplan || code=$?
+          if [ "${code:-0}" -eq 2 ]; then
+            echo "Drift or pending changes were detected. Review the plan. This workflow does not apply."
+            exit 2
+          fi
+          exit "${code:-0}"

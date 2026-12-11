@@ -1,0 +1,38 @@
+@model ServiceDesk.Domain.CreateTicketRequest
+@{
+    ViewData["Title"] = "New ticket";
+}
+<form asp-action="Create" method="post" class="card stack form-grid">
+    <label>
+        Title
+        <input asp-for="Title" required maxlength="140" />
+    </label>
+    <label>
+        Description
+        <textarea asp-for="Description" rows="7" required maxlength="4000"></textarea>
+    </label>
+    <div class="pair">
+        <label>
+            Priority
+            <select asp-for="Priority">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+                <option>Critical</option>
+            </select>
+        </label>
+        <label>
+            Category
+            <select asp-for="Category">
+                <option>Hardware</option>
+                <option selected>Software</option>
+                <option>Access</option>
+                <option>Network</option>
+                <option>Email</option>
+                <option>Account</option>
+            </select>
+        </label>
+    </div>
+    <p class="hint-inline">Response targets are 4 hours for critical, 8 for high, 24 for medium, and 72 for low.</p>
+    <button type="submit" class="button">Open ticket</button>
+</form>

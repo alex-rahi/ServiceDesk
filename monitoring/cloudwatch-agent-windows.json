@@ -1,0 +1,49 @@
+{
+  "metrics": {
+    "namespace": "ServiceDesk/Windows",
+    "append_dimensions": {
+      "InstanceId": "${aws:InstanceId}"
+    },
+    "metrics_collected": {
+      "Processor": {
+        "measurement": ["% Processor Time"],
+        "resources": ["*"],
+        "metrics_collection_interval": 60
+      },
+      "Memory": {
+        "measurement": ["% Committed Bytes In Use"],
+        "metrics_collection_interval": 60
+      },
+      "LogicalDisk": {
+        "measurement": ["% Free Space"],
+        "resources": ["*"],
+        "metrics_collection_interval": 60
+      },
+      "Network Interface": {
+        "measurement": ["Bytes Sent/sec", "Bytes Received/sec"],
+        "resources": ["*"],
+        "metrics_collection_interval": 60
+      }
+    }
+  },
+  "logs": {
+    "logs_collected": {
+      "windows_events": {
+        "collect_list": [
+          {
+            "event_name": "System",
+            "event_levels": ["ERROR", "WARNING", "CRITICAL"],
+            "log_group_name": "/servicedesk/lab/windows",
+            "log_stream_name": "{instance_id}/system"
+          },
+          {
+            "event_name": "Application",
+            "event_levels": ["ERROR", "WARNING", "CRITICAL"],
+            "log_group_name": "/servicedesk/lab/windows",
+            "log_stream_name": "{instance_id}/application"
+          }
+        ]
+      }
+    }
+  }
+}

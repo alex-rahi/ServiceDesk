@@ -1,0 +1,84 @@
+@inject IConfiguration Config
+@{
+    string Active(string controller, string? action = null)
+    {
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        var controllerMatch = string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+        var actionMatch = action is null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase);
+        return controllerMatch && actionMatch ? "active" : "";
+    }
+    var agent = User.IsInRole("Agent") || User.IsInRole("Administrator");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@(ViewData["Title"] ?? "ServiceDesk") — ServiceDesk</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">SD</span>
+                <div>
+                    <strong>ServiceDesk</strong>
+                    <small>Helios Industrial</small>
+                </div>
+            </div>
+            <nav class="side-nav" aria-label="Primary">
+                <a class="@Active("Home")" asp-controller="Home" asp-action="Index">Dashboard</a>
+                <a class="@Active("Tickets", "Index")" asp-controller="Tickets" asp-action="Index">Tickets</a>
+                <a class="@Active("Tickets", "Create")" asp-controller="Tickets" asp-action="Create">New ticket</a>
+                @if (agent)
+                {
+                    <a class="@Active("Health")" asp-controller="Health" asp-action="Index">Infrastructure</a>
+                }
+                @if (User.IsInRole("Administrator"))
+                {
+                    <a class="@Active("Users")" asp-controller="Users" asp-action="Index">Directory</a>
+                }
+            </nav>
+            <div class="sidebar-foot">
+                <div>
+                    <strong>@User.Identity?.Name</strong>
+                    <small>@(User.IsInRole("Administrator") ? "Administrator" : User.IsInRole("Agent") ? "Agent" : "Employee")</small>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="text-button">Sign out</button>
+                </form>
+            </div>
+        </aside>
+        <div class="workspace">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">IT service management</p>
+                    <h1>@ViewData["Title"]</h1>
+                </div>
+                <div class="topbar-actions">
+                    <p class="env-chip">@Config["ServiceDesk:EnvironmentName"]</p>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="text-button dark">Sign out</button>
+                    </form>
+                </div>
+            </header>
+            <section class="content">
+                @if (TempData["Message"] is string message)
+                {
+                    <div class="banner success" role="status">@message</div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="banner error" role="alert">@error</div>
+                }
+                @RenderBody()
+            </section>
+        </div>
+    </div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

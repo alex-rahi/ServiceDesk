@@ -1,0 +1,47 @@
+@model ServiceDesk.Domain.InfrastructureStatusDto
+@{
+    ViewData["Title"] = "Infrastructure";
+}
+<div class="banner info" role="note">
+    Readings on this page are measured by the API. A status of Not configured or Not reported means that signal was not collected. This portal does not invent infrastructure metrics.
+</div>
+<section class="card">
+    <header class="card-head">
+        <h2>@Model.EnvironmentName</h2>
+        <p>Data origin: @Model.DataOrigin · checked @Formatting.When(Model.CheckedAtUtc)</p>
+    </header>
+    <div class="health-grid">
+        @foreach (var component in Model.Components)
+        {
+            <article class="health-card status-@component.Status.ToLowerInvariant()">
+                <header>
+                    <h3>@component.Name</h3>
+                    <span class="badge status">@component.Status</span>
+                </header>
+                <p>@component.Detail</p>
+                <p class="meta">@(component.ResponseMilliseconds is null ? "Response time not measured" : $"{component.ResponseMilliseconds} ms") · @(component.Simulated ? "Simulated" : "Measured")</p>
+            </article>
+        }
+    </div>
+</section>
+<section class="card">
+    <h2>Recent incidents</h2>
+    @if (Model.Incidents.Count == 0)
+    {
+        <p class="empty">No overdue tickets or worker notifications are recorded.</p>
+    }
+    else
+    {
+        <ul class="ticket-list">
+            @foreach (var incident in Model.Incidents)
+            {
+                <li>
+                    <span class="ticket-id">@incident.Source</span>
+                    <span class="ticket-title">@incident.Summary</span>
+                    <span class="badge @incident.Severity.ToLowerInvariant()">@incident.Severity</span>
+                    <time datetime="@UtcStamp.Normalize(incident.OccurredAtUtc).ToString("o")">@Formatting.When(incident.OccurredAtUtc)</time>
+                </li>
+            }
+        </ul>
+    }
+</section>

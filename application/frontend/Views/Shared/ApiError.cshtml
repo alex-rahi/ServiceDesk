@@ -1,0 +1,9 @@
+@model string
+@{
+    ViewData["Title"] = "Service unavailable";
+}
+<section class="card">
+    <h2>The portal could not complete that request</h2>
+    <p>@Model</p>
+    <a class="button" asp-controller="Home" asp-action="Index">Back to the dashboard</a>
+</section>

@@ -1,0 +1,46 @@
+name: OpenShift deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      overlay:
+        description: Kustomize overlay
+        required: true
+        type: choice
+        options:
+          - sandbox
+          - enterprise
+      image:
+        description: Image reference to deploy
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: openshift
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install oc
+        run: |
+          curl -fsSL https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz | tar -xz -C /usr/local/bin oc
+      - name: Deploy
+        env:
+          OPENSHIFT_SERVER: ${{ secrets.OPENSHIFT_SERVER }}
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
+          OPENSHIFT_NAMESPACE: ${{ secrets.OPENSHIFT_NAMESPACE }}
+        run: |
+          oc login "$OPENSHIFT_SERVER" --token="$OPENSHIFT_TOKEN"
+          oc apply -k "openshift/overlays/${{ inputs.overlay }}" -n "$OPENSHIFT_NAMESPACE"
+          oc set image "deployment/servicedesk-api" "api=${{ inputs.image }}" -n "$OPENSHIFT_NAMESPACE"
+          if ! oc rollout status deployment/servicedesk-api -n "$OPENSHIFT_NAMESPACE" --timeout=180s; then
+            echo "Rollout failed. Returning to the previous revision."
+            oc rollout undo deployment/servicedesk-api -n "$OPENSHIFT_NAMESPACE"
+            oc rollout status deployment/servicedesk-api -n "$OPENSHIFT_NAMESPACE" --timeout=180s
+            exit 1
+          fi
+          route=$(oc get route servicedesk-api -n "$OPENSHIFT_NAMESPACE" -o jsonpath='{.spec.host}')
+          curl --fail --silent --show-error "https://${route}/health/ready"

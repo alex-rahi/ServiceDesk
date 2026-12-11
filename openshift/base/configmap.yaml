@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: servicedesk-api-config
+data:
+  Database__Provider: SqlServer
+  Database__UseMigrations: "true"
+  Database__SeedDemo: "false"
+  Auth__Issuer: ServiceDesk
+  Auth__Audience: ServiceDesk
+  Auth__TokenHours: "8"
+  ServiceDesk__EnvironmentName: OpenShift
+  ServiceDesk__RunningOnOpenShift: "true"
+  ForwardedHeaders__TrustOpenShiftRouter: "true"
+  Health__WorkerStaleAfterSeconds: "180"
