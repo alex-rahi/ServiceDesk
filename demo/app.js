@@ -259,7 +259,7 @@ function detailView(user, id) {
       ${users.filter((person) => person.role !== "Employee").map((person) => `<option value="${person.id}" ${ticket.assigneeId === person.id ? "selected" : ""}>${escapeHtml(person.name)}</option>`).join("")}
     </select></label><button class="button secondary" type="submit">Save assignment</button></form>
     <form id="status-form" class="inline-form"><label>Status <select name="status">
-      ${["Open", "InProgress", "Pending", "Resolved", "Closed"].map((status) => `<option ${ticket.status === status ? "selected" : ""}>${status}</option>`).join("")}
+      ${["Open", "InProgress", "Pending", "Resolved", "Closed"].map((status) => `<option value="${status}" ${ticket.status === status ? "selected" : ""}>${statusLabel(status)}</option>`).join("")}
     </select></label><button class="button" type="submit">Update status</button></form>` : "";
   const close = !agent && ticket.status === "Resolved" ? `<form id="close-form"><button class="button" type="submit">Confirm and close</button></form>` : "";
   return {
