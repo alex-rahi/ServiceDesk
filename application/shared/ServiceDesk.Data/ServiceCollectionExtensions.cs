@@ -33,6 +33,7 @@ public static class ServiceCollectionExtensions
                 sql.EnableRetryOnFailure(5, TimeSpan.FromSeconds(4), null);
                 sql.CommandTimeout(30);
                 sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
             });
             return;
         }
@@ -44,6 +45,7 @@ public static class ServiceCollectionExtensions
             options.UseSqlite(connectionString, sqlite =>
             {
                 sqlite.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
             });
             return;
         }
