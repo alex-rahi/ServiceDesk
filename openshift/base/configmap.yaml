@@ -8,7 +8,7 @@ data:
   Database__SeedDemo: "false"
   Auth__Issuer: ServiceDesk
   Auth__Audience: ServiceDesk
-  Auth__TokenHours: "8"
+  Auth__LifetimeHours: "8"
   ServiceDesk__EnvironmentName: OpenShift
   ServiceDesk__RunningOnOpenShift: "true"
   ForwardedHeaders__TrustOpenShiftRouter: "true"
