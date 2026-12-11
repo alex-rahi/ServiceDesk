@@ -220,10 +220,8 @@ Built a .NET 10 ITSM portal, OpenShift API, and Windows worker with role-based t
 
 ## What was verified here
 
-The commands below were run on this workstation. Cloud accounts, OpenShift, IIS, and Windows Server were not available, so those deployments were not executed and are not described as successful.
+`docs/verification.md` is the current status: what passed, what still has to be fixed, and the next steps.
 
-- `dotnet test` for the solution.
-- `terraform fmt` and `terraform validate` for the lab and enterprise configurations.
-- The portal and the static demonstration were opened in a browser.
+Checked on this workstation: `dotnet test`, Terraform validate for both environments, and the portal and browser demonstration. GitHub Actions on `main` then passed build, test, Terraform, Trivy, and the image build. The static demonstration is published at https://alex-rahi.github.io/ServiceDesk/.
 
-See `docs/verification.md` for the command results captured with this revision.
+AWS, OpenShift, IIS, SQL Server Express, and the Windows Service heartbeat still need a host or an approved apply. Those deployments are not described as successful.
