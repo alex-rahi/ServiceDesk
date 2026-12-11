@@ -9,8 +9,13 @@ RUN dotnet publish application/api/ServiceDesk.Api.csproj -c Release -o /app/pub
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
-# OpenShift runs the container as an arbitrary non-root UID in group 0.
-RUN chgrp -R 0 /app && chmod -R g=u /app
+USER root
+# Apply the base image's security updates, then let OpenShift run as an arbitrary non-root UID in group 0.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && chgrp -R 0 /app \
+    && chmod -R g=u /app
 ENV ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     HOME=/tmp \

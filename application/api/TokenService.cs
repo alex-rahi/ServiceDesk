@@ -11,7 +11,7 @@ public sealed class TokenService(IConfiguration configuration)
 {
     public LoginResponseDto Create(UserAccount user)
     {
-        var hours = Math.Clamp(configuration.GetValue("Auth:TokenHours", 8), 1, 24);
+        var hours = Math.Clamp(configuration.GetValue<int?>("Auth:LifetimeHours") ?? configuration.GetValue("Auth:TokenHours", 8), 1, 24);
         var expires = DateTime.UtcNow.AddHours(hours);
         var claims = new List<Claim>
         {
