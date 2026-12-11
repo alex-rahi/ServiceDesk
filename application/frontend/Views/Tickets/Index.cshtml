@@ -1,0 +1,97 @@
+@model TicketListViewModel
+@{
+    ViewData["Title"] = "Tickets";
+    var totalPages = Math.Max(1, (int)Math.Ceiling(Model.Result.TotalCount / (double)Model.Result.PageSize));
+}
+<form method="get" class="filters" aria-label="Filter tickets">
+    <label>
+        Search
+        <input type="search" name="q" value="@Model.Search" placeholder="Title, description, or SD-number" />
+    </label>
+    <label>
+        Status
+        <select name="status">
+            <option value="">Any</option>
+            @foreach (var status in new[] { "Open", "InProgress", "Pending", "Resolved", "Closed" })
+            {
+                <option value="@status" selected="@(Model.Status == status ? "selected" : null)">@Formatting.Status(status)</option>
+            }
+        </select>
+    </label>
+    <label>
+        Priority
+        <select name="priority">
+            <option value="">Any</option>
+            @foreach (var priority in new[] { "Low", "Medium", "High", "Critical" })
+            {
+                <option value="@priority" selected="@(Model.Priority == priority ? "selected" : null)">@priority</option>
+            }
+        </select>
+    </label>
+    <label>
+        Category
+        <select name="category">
+            <option value="">Any</option>
+            @foreach (var category in new[] { "Hardware", "Software", "Access", "Network", "Email", "Account" })
+            {
+                <option value="@category" selected="@(Model.Category == category ? "selected" : null)">@category</option>
+            }
+        </select>
+    </label>
+    <label class="check"><input type="checkbox" name="mine" value="true" checked="@(Model.Mine ? "checked" : null)" /> Assigned to me or opened by me</label>
+    <label class="check"><input type="checkbox" name="overdue" value="true" checked="@(Model.Overdue ? "checked" : null)" /> Overdue only</label>
+    <button type="submit" class="button">Apply</button>
+</form>
+<section class="card">
+    <header class="card-head">
+        <h2>@Model.Result.TotalCount tickets</h2>
+        <a asp-action="Create">New ticket</a>
+    </header>
+    @if (Model.Result.Items.Count == 0)
+    {
+        <p class="empty">No tickets match these filters.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Requester</th>
+                        <th>Assignee</th>
+                        <th>Due</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Result.Items)
+                    {
+                        <tr class="@(ticket.IsOverdue ? "row-overdue" : "")">
+                            <td><a asp-action="Details" asp-route-id="@ticket.Id">@ticket.Number</a></td>
+                            <td>@ticket.Title</td>
+                            <td><span class="badge @ticket.Priority.ToLowerInvariant()">@ticket.Priority</span></td>
+                            <td>@Formatting.Status(ticket.Status)</td>
+                            <td>@ticket.Requester</td>
+                            <td>@(ticket.Assignee ?? "Unassigned")</td>
+                            <td>@Formatting.When(ticket.DueAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="pager">
+            @if (Model.Result.Page > 1)
+            {
+                <a class="button secondary" asp-action="Index" asp-route-q="@Model.Search" asp-route-status="@Model.Status" asp-route-priority="@Model.Priority" asp-route-category="@Model.Category" asp-route-mine="@Model.Mine" asp-route-overdue="@Model.Overdue" asp-route-page="@(Model.Result.Page - 1)">Previous</a>
+            }
+            <span>Page @Model.Result.Page of @totalPages</span>
+            @if (Model.Result.Page < totalPages)
+            {
+                <a class="button secondary" asp-action="Index" asp-route-q="@Model.Search" asp-route-status="@Model.Status" asp-route-priority="@Model.Priority" asp-route-category="@Model.Category" asp-route-mine="@Model.Mine" asp-route-overdue="@Model.Overdue" asp-route-page="@(Model.Result.Page + 1)">Next</a>
+            }
+        </div>
+    }
+</section>

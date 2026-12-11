@@ -1,0 +1,19 @@
+# Copy to terraform.tfvars. That file is gitignored.
+# Leave enable_paid_resources false until you have reviewed docs/cost-management.md.
+
+enable_paid_resources       = false
+cost_approval               = ""
+aws_region                  = "us-east-1"
+availability_zone           = "us-east-1a"
+key_name                    = ""
+admin_cidr                  = ""
+enable_public_ip            = true
+enable_rdp                  = false
+enable_https_ingress        = false
+enable_nat_gateway          = false
+enable_ssm_endpoints        = false
+allow_sql_from_vpc          = false
+instance_type               = "t3.large"
+root_volume_gb              = 60
+budget_usd                  = 25
+budget_notification_email   = ""

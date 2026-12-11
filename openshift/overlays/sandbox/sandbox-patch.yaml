@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: servicedesk-api
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          env:
+            - name: Database__Provider
+              value: Sqlite
+            - name: Database__UseMigrations
+              value: "false"
+            - name: Database__SeedDemo
+              value: "true"
+            - name: ConnectionStrings__Sqlite
+              value: Data Source=/data/servicedesk.db
+            - name: ServiceDesk__EnvironmentName
+              value: OpenShift Developer Sandbox
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: servicedesk-api-data

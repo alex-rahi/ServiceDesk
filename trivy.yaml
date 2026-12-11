@@ -1,0 +1,13 @@
+scan:
+  skip-dirs:
+    - .dotnet
+    - .tools
+    - .terraform
+  skip-files:
+    - application/api/appsettings.Development.json
+    - application/worker-service/appsettings.Development.json
+    - demo/index.html
+    - demo/app.js
+severity:
+  - HIGH
+  - CRITICAL

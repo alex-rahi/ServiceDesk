@@ -1,0 +1,65 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = Model.Metrics.Scope == "mine" ? "My work" : "Service queue";
+    var metrics = Model.Metrics;
+    var priorityMax = Math.Max(1, metrics.ByPriority.Max(item => item.Count));
+}
+<div class="metric-grid">
+    <article class="metric"><span>Open</span><strong>@metrics.Open</strong></article>
+    <article class="metric"><span>In progress</span><strong>@metrics.InProgress</strong></article>
+    <article class="metric"><span>Pending</span><strong>@metrics.Pending</strong></article>
+    <article class="metric overdue"><span>Overdue</span><strong>@metrics.Overdue</strong></article>
+    <article class="metric"><span>Unassigned</span><strong>@metrics.Unassigned</strong></article>
+    <article class="metric"><span>Critical active</span><strong>@metrics.CriticalActive</strong></article>
+    <article class="metric"><span>Opened, 7 days</span><strong>@metrics.CreatedLast7Days</strong></article>
+    <article class="metric"><span>Resolved, 7 days</span><strong>@metrics.ResolvedLast7Days</strong></article>
+</div>
+<div class="split">
+    <section class="card">
+        <header class="card-head">
+            <h2>Resolution</h2>
+            <p>Mean time from open to resolved, across @metrics.Resolved resolved and @metrics.Closed closed tickets in this view.</p>
+        </header>
+        <p class="stat">@Formatting.Hours(metrics.MeanResolutionHours)</p>
+        <div class="bars" aria-label="Tickets by priority">
+            @foreach (var item in metrics.ByPriority)
+            {
+                <div class="bar-row">
+                    <span>@item.Name</span>
+                    <div class="bar-track"><div class="bar-fill @item.Name.ToLowerInvariant()" style="width:@(item.Count * 100 / priorityMax)%"></div></div>
+                    <strong>@item.Count</strong>
+                </div>
+            }
+        </div>
+    </section>
+    <section class="card">
+        <header class="card-head">
+            <h2>Recent tickets</h2>
+            <a asp-controller="Tickets" asp-action="Index">View all</a>
+        </header>
+        @if (Model.Recent.Count == 0)
+        {
+            <p class="empty">No tickets yet. Open one when a request comes in.</p>
+        }
+        else
+        {
+            <ul class="ticket-list">
+                @foreach (var ticket in Model.Recent)
+                {
+                    <li>
+                        <a asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id">
+                            <span class="ticket-id">@ticket.Number</span>
+                            <span class="ticket-title">@ticket.Title</span>
+                        </a>
+                        <span class="badge @ticket.Priority.ToLowerInvariant()">@ticket.Priority</span>
+                        <span class="badge status">@Formatting.Status(ticket.Status)</span>
+                        @if (ticket.IsOverdue)
+                        {
+                            <span class="badge overdue">Overdue</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
