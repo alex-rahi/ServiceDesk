@@ -1,6 +1,41 @@
 # Verification
 
-Recorded on this workstation on 11 December 2026. These are the checks that actually ran. Nothing in this file is a stand-in for a cloud deployment.
+Status recorded on 11 December 2026 for `main` at `d07e02f`. This file lists what passed, what still has to be fixed, and the next steps. A green check here is only a check that was actually run.
+
+## Current status
+
+The public repository is https://github.com/alex-rahi/ServiceDesk. The portfolio demonstration is published at https://alex-rahi.github.io/ServiceDesk/.
+
+Working and checked:
+
+- The portal, API, and worker compile. `dotnet test` passed 30 tests on this workstation and again in GitHub Actions.
+- Terraform lab and enterprise configurations validate. Apply stays off until `enable_paid_resources` and the exact cost-approval string are set.
+- CI on `d07e02f` succeeded: build and test, Terraform format and validate, repository scan, and API image build plus Trivy scan. Run: https://github.com/alex-rahi/ServiceDesk/actions/runs/48835034727
+- The browser demonstration deployed after GitHub Pages was enabled. Run: https://github.com/alex-rahi/ServiceDesk/actions/runs/48834507407
+- Local browser checks covered employee and agent sign-in, ticket creation, comments, search, hidden internal notes, measured health, and the simulated incident recovery on the static demo.
+
+The container image is built in CI and is not pushed. Publishing stays off until the repository variable `ENABLE_IMAGE_PUBLISH` is set to `true`.
+
+## Still to fix
+
+- GitHub Actions warns that `actions/checkout@v4`, `actions/setup-dotnet@v4`, `hashicorp/setup-terraform@v3`, the Docker actions, and `actions/deploy-pages@v4` target Node.js 20. The jobs pass because the runner forces Node.js 24. Move those actions to releases that run on Node.js 24.
+- The Windows Service heartbeat has not been observed. During the local portal check the worker was stopped, so Infrastructure correctly showed Windows Service as Not reported. Start the worker against the local database and confirm the status becomes Healthy.
+- PowerShell has not been executed. This workstation has no Windows PowerShell 5.1 host, so the IIS, SQL Express, service-registration, and lab-exercise scripts are untested, including the `web.config` edit in `Publish-ServiceDeskWeb.ps1`.
+- OpenShift has not been deployed. The manifests pass Trivy misconfiguration checks, and no `oc apply`, route, or probe has been run against a cluster.
+- SQL Server Express has not been installed. Production connectivity, port 1433, backup, and restore are documented and untested.
+- AWS has not been applied. There is no EC2 instance, CloudWatch agent, budget notification, or Systems Manager session from this project.
+- The eight runbook exercises are written. Only the simulated IIS failure on the GitHub Pages demo was clicked through. The live Windows, OpenShift, SQL, Terraform drift, and failed-deployment exercises still need a host.
+
+## Next steps
+
+1. Bump the Actions that warn about Node.js 20 and confirm CI stays green.
+2. Run `dotnet run` in `application/worker-service` with the API and portal, then reload Infrastructure and record the heartbeat result.
+3. On a Windows Server 2022 host, run the scripts in `powershell/installation` and `powershell/deployment`, then the exercises in `runbooks/exercises.md` that target IIS, the worker, and SQL Express.
+4. Build the API image, push it to a registry you control, and apply `openshift/overlays/sandbox` with `oc`. Confirm the route, readiness probe, and a login. Use the SQLite overlay on the Developer Sandbox. Keep SQL Server on a private address.
+5. When you want the AWS lab, set `enable_paid_resources` and `cost_approval` to the exact approval string, review `terraform plan`, then apply in `terraform/environments/lab`. Leave NAT and SSM interface endpoints off unless the instance is private. Destroy the lab when the demonstration is finished.
+6. Leave the enterprise stack for after the lab path works. It adds private networking and a larger budget, and it does not install OpenShift.
+
+## Passed locally
 
 ## Passed locally
 
@@ -45,7 +80,7 @@ These need accounts, credentials, or a Windows host that were not available. The
 - EC2, VPC, CloudWatch, budgets, or Systems Manager in a live account
 - Windows Server, IIS, the .NET hosting bundle, and the PowerShell scripts
 - SQL Server Express installation, TCP 1433, backup, or restore
-- `docker build` and Trivy
 - OpenShift (`oc apply`, routes, probes, or rollback)
-- GitHub Actions workflows
 - The worker process, so the portal correctly reported the Windows Service as Not reported
+
+GitHub Actions later ran on the public repository. The current result is in the status section above. `docker build` and Trivy ran inside the image job on `d07e02f`. They have not been run again on this workstation.
